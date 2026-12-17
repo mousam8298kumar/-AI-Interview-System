@@ -1,6 +1,7 @@
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 
 # Virtual environments
 venv/
@@ -15,8 +16,13 @@ env/
 # Secret files
 .env
 .env.*
+!.env.example
+secret_key.txt
+secrets/
+*.pem
+*.key
 
-# Flask instance files (secret key and session data)
+# Flask instance files
 instance/
 
 # VS Code settings
@@ -25,3 +31,11 @@ instance/
 # System files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.bak
