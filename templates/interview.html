@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview - {{ role }}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Animate CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
+
+    <style>
+
+        /* Prevent Text Selection */
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container mt-5">
+
+        <h1 class="text-center mb-4 animate__animated animate__fadeIn">
+            AI Interview - {{ role }}
+        </h1>
+
+        <div class="card p-4 shadow animate__animated animate__zoomIn">
+
+            <!-- Interviewer -->
+            <div class="interviewer-container">
+
+                <img src="https://blog.talview.com/hs-fs/hubfs/AI_V.png?width=842&name=AI_V.png"
+                     alt="AI Interviewer"
+                     class="interviewer-image animate__animated animate__fadeIn">
+
+                <h3 class="animate__animated animate__fadeInDown">
+                    AI Interviewer
+                </h3>
+
+                <!-- Candidate Details -->
+                <div class="candidate-details mt-3">
+
+                    <h5>Candidate Details</h5>
+
+                    <p>
+                        <strong>Name:</strong> {{ name }}
+                    </p>
+
+                    <p>
+                        <strong>Role:</strong> {{ role }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Question -->
+            <p class="question animate__animated animate__slideInRight">
+                {{ question }}
+            </p>
+
+            <!-- Video -->
+            <video id="video"
+                   autoplay
+                   class="mb-3 video-frame"
+                   style="width: 100%; max-height: 300px;">
+            </video>
+
+            <!-- Buttons -->
+            <div class="button-group">
+
+                <button id="startBtn"
+                        class="btn btn-success mb-2 animate__animated animate__fadeInLeft">
+
+                    Start Recording Answer
+
+                </button>
+
+                <button id="stopBtn"
+                        class="btn btn-danger mb-2 animate__animated animate__fadeInRight"
+                        disabled>
+
+                    Stop Recording
+
+                </button>
+
+            </div>
+
+            <!-- Answer Form -->
+            <form id="answerForm"
+                  action="{{ url_for('submit_answer') }}"
+                  method="POST">
+
+                <input type="hidden"
+                       name="answer"
+                       id="answer">
+
+                <input type="hidden"
+                       name="engagement"
+                       id="engagement">
+
+                <button type="submit"
+                        id="submitBtn"
+                        class="btn btn-primary animate__animated animate__fadeInUp"
+                        disabled>
+
+                    Submit Answer
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // Speak Question
+        const question = "{{ question }}";
+
+        const utterance = new SpeechSynthesisUtterance(question);
+
+        utterance.lang = 'en-US';
+
+        window.speechSynthesis.speak(utterance);
+
+        // Elements
+        const video = document.getElementById('video');
+
+        const startBtn = document.getElementById('startBtn');
+
+        const stopBtn = document.getElementById('stopBtn');
+
+        const submitBtn = document.getElementById('submitBtn');
+
+        const answerInput = document.getElementById('answer');
+
+        const engagementInput = document.getElementById('engagement');
+
+        let recognition;
+
+        let stream;
+
+        let engagementScore = 0;
+
+        let frameCount = 0;
+
+        let visibleCount = 0;
+
+        let isRecording = false;
+
+        // Camera and Microphone Access
+        navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        })
+
+        .then(s => {
+
+            stream = s;
+
+            video.srcObject = stream;
+
+        })
+
+        .catch(err => {
+
+            alert('Please allow camera and microphone access.');
+
+        });
+
+        // Video Analysis
+        const canvas = document.createElement('canvas');
+
+        const ctx = canvas.getContext('2d');
+
+        function analyzeVideo() {
+
+            if (!video.videoWidth) return;
+
+            canvas.width = video.videoWidth;
+
+            canvas.height = video.videoHeight;
+
+            ctx.drawImage(video, 0, 0);
+
+            const data = ctx.getImageData(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            ).data;
+
+            let nonBlack = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+
+                if (
+                    data[i] > 10 ||
+                    data[i + 1] > 10 ||
+                    data[i + 2] > 10
+                ) {
+
+                    nonBlack++;
+
+                }
+
+            }
+
+            frameCount++;
+
+            if (nonBlack > canvas.width * canvas.height * 0.1) {
+
+                visibleCount++;
+
+            }
+
+            engagementScore = visibleCount / frameCount;
+
+            engagementInput.value = engagementScore;
+
+        }
+
+        setInterval(analyzeVideo, 1000);
+
+        // Speech Recognition
+        if (
+            'SpeechRecognition' in window ||
+            'webkitSpeechRecognition' in window
+        ) {
+
+            recognition = new (
+                window.SpeechRecognition ||
+                window.webkitSpeechRecognition
+            )();
+
+            recognition.lang = 'en-US';
+
+            recognition.interimResults = false;
+
+            recognition.onresult = function(event) {
+
+                const transcript =
+                    event.results[0][0].transcript;
+
+                answerInput.value = transcript;
+
+                submitBtn.disabled = false;
+
+            };
+
+            recognition.onerror = function() {
+
+                alert('Speech recognition failed. Try again.');
+
+                stopRecording();
+
+            };
+
+            recognition.onstart = function() {
+
+                isRecording = true;
+
+                video.classList.add('recording');
+
+            };
+
+            recognition.onend = function() {
+
+                isRecording = false;
+
+                video.classList.remove('recording');
+
+            };
+
+        }
+
+        else {
+
+            alert(
+                'Speech recognition not supported. Please use Chrome or Edge.'
+            );
+
+        }
+
+        // Start Recording
+        function startRecording() {
+
+            startBtn.disabled = true;
+
+            stopBtn.disabled = false;
+
+            recognition.start();
+
+        }
+
+        // Stop Recording
+        function stopRecording() {
+
+            recognition.stop();
+
+            startBtn.disabled = false;
+
+            stopBtn.disabled = true;
+
+        }
+
+        // Button Events
+        startBtn.addEventListener('click', startRecording);
+
+        stopBtn.addEventListener('click', stopRecording);
+
+        // ==============================
+        // SECURITY FEATURES
+        // ==============================
+
+        // Disable Right Click
+        document.addEventListener('contextmenu', function(e) {
+
+            e.preventDefault();
+
+            alert("Right click is disabled during interview.");
+
+        });
+
+        // Disable Copy
+        document.addEventListener('copy', function(e) {
+
+            e.preventDefault();
+
+            alert("Copying is not allowed during interview.");
+
+        });
+
+        // Disable Text Selection
+        document.addEventListener('selectstart', function(e) {
+
+            e.preventDefault();
+
+        });
+
+
+        // Detect Tab Switching
+        document.addEventListener("visibilitychange", function() {
+
+            if (document.hidden) {
+
+                alert("Warning: Tab switching detected during interview!");
+
+            }
+
+        });
+
+        // Disable Shortcut Keys
+        document.addEventListener('keydown', function(e) {
+
+            // Disable Ctrl+C
+            if (e.ctrlKey && e.key === 'c') {
+
+                e.preventDefault();
+
+            }
+
+            // Disable Ctrl+U
+            if (e.ctrlKey && e.key === 'u') {
+
+                e.preventDefault();
+
+            }
+
+            // Disable Ctrl+S
+            if (e.ctrlKey && e.key === 's') {
+
+                e.preventDefault();
+
+            }
+
+            // Disable F12
+            if (e.key === 'F12') {
+
+                e.preventDefault();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

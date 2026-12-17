@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Interview</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Animate CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+
+    <div class="container mt-5">
+
+        <h1 class="text-center mb-4 animate__animated animate__fadeIn">
+            AI Video Interview
+        </h1>
+
+        <div class="card p-4 shadow animate__animated animate__zoomIn">
+
+            <h3 class="animate__animated animate__fadeInDown">
+                Welcome!
+            </h3>
+
+            <p class="animate__animated animate__fadeInDown animate__delay-1s">
+                Fill your details and select a role to start your interview.
+            </p>
+
+            <form action="{{ url_for('start_interview') }}" method="POST">
+
+                <!-- Full Name -->
+                <div class="mb-3">
+
+                    <label for="name"
+                           class="form-label animate__animated animate__fadeInLeft">
+
+                        Full Name:
+
+                    </label>
+
+                    <input type="text"
+                           name="name"
+                           id="name"
+                           class="form-control animate__animated animate__fadeInLeft animate__delay-1s"
+                           placeholder="Enter your full name"
+                           required>
+
+                </div>
+
+                <!-- Age -->
+                <div class="mb-3">
+
+                    <label for="age"
+                           class="form-label animate__animated animate__fadeInLeft">
+
+                        Age:
+
+                    </label>
+
+                    <input type="number"
+                           name="age"
+                           id="age"
+                           class="form-control animate__animated animate__fadeInLeft animate__delay-1s"
+                           placeholder="Enter your age"
+                           required>
+
+                </div>
+
+                <!-- Mobile Number -->
+                <div class="mb-3">
+
+                    <label for="mobile"
+                           class="form-label animate__animated animate__fadeInLeft">
+
+                        Mobile Number:
+
+                    </label>
+
+                    <input type="tel"
+                           name="mobile"
+                           id="mobile"
+                           class="form-control animate__animated animate__fadeInLeft animate__delay-1s"
+                           placeholder="Enter mobile number"
+                           required>
+
+                </div>
+
+                <!-- Role -->
+                <div class="mb-3">
+
+                    <label for="role"
+                           class="form-label animate__animated animate__fadeInLeft">
+
+                        Role:
+
+                    </label>
+
+                    <select name="role"
+                            id="role"
+                            class="form-select animate__animated animate__fadeInLeft animate__delay-1s"
+                            required>
+
+                        <option value="" disabled selected>
+                            Choose role
+                        </option>
+
+                        <option value="Software Engineer">
+                            Software Engineer
+                        </option>
+
+                        <option value="Data Analyst">
+                            Data Analyst
+                        </option>
+
+                        <option value="Full Stack Developer">
+                            Full Stack Developer
+                        </option>
+
+                        <option value="Frontend Developer">
+                            Frontend Developer
+                        </option>
+
+                        <option value="AI Engineer">
+                            AI Engineer
+                        </option>
+
+                        <option value="DevOps Engineer">
+                            DevOps Engineer
+                        </option>
+
+                        <option value="Cybersecurity Analyst">
+                            Cybersecurity Analyst
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit"
+                        class="btn btn-primary w-100 animate__animated animate__fadeInUp animate__delay-2s">
+
+                    Start Interview
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

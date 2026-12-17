@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Secret files
+.env
+.env.*
+
+# Flask instance files (secret key and session data)
+instance/
+
+# VS Code settings
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
