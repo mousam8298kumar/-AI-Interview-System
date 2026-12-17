@@ -1,404 +1,1182 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Interview - {{ role }}</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>AI Interview Pro | {{ role }}</title>
 
-    <!-- Animate CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
     <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 
-    <!-- Custom CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='styles.css') }}">
-
-    <style>
-
-        /* Prevent Text Selection */
-        body {
-            user-select: none;
-            -webkit-user-select: none;
-            -ms-user-select: none;
-        }
-
-    </style>
-
 </head>
 
-<body>
+<body class="interview-pro-page">
 
-    <div class="container mt-5">
+{% set question_index = session.get('question_index', -1) %}
+{% set technical_total = 3 %}
 
-        <h1 class="text-center mb-4 animate__animated animate__fadeIn">
-            AI Interview - {{ role }}
-        </h1>
+{% if question_index < 0 %}
+    {% set progress_number = 0 %}
+    {% set progress_percent = 0 %}
+    {% set progress_label = 'Welcome conversation' %}
+{% else %}
+    {% set progress_number = question_index + 1 %}
+    {% set progress_percent = ((question_index + 1) / technical_total * 100) | round | int %}
+    {% set progress_label = 'Technical question ' ~ (question_index + 1) ~ ' of ' ~ technical_total %}
+{% endif %}
 
-        <div class="card p-4 shadow animate__animated animate__zoomIn">
+<main class="container interview-pro-shell">
 
-            <!-- Interviewer -->
-            <div class="interviewer-container">
+    <!-- INTERVIEW HEADER -->
 
-                <img src="https://blog.talview.com/hs-fs/hubfs/AI_V.png?width=842&name=AI_V.png"
-                     alt="AI Interviewer"
-                     class="interviewer-image animate__animated animate__fadeIn">
+    <header class="interview-pro-header animate__animated animate__fadeInDown">
 
-                <h3 class="animate__animated animate__fadeInDown">
-                    AI Interviewer
-                </h3>
+        <div class="interview-pro-logo" aria-hidden="true">
+            AI<span>✦</span>
+        </div>
 
-                <!-- Candidate Details -->
-                <div class="candidate-details mt-3">
+        <div class="interview-pro-heading">
 
-                    <h5>Candidate Details</h5>
-
-                    <p>
-                        <strong>Name:</strong> {{ name }}
-                    </p>
-
-                    <p>
-                        <strong>Role:</strong> {{ role }}
-                    </p>
-
-                </div>
-
+            <div class="interview-pro-eyebrow">
+                AI INTERVIEW <strong>PRO</strong>
             </div>
 
-            <!-- Question -->
-            <p class="question animate__animated animate__slideInRight">
-                {{ question }}
-            </p>
+            <h1>Live Interview</h1>
 
-            <!-- Video -->
-            <video id="video"
-                   autoplay
-                   class="mb-3 video-frame"
-                   style="width: 100%; max-height: 300px;">
-            </video>
-
-            <!-- Buttons -->
-            <div class="button-group">
-
-                <button id="startBtn"
-                        class="btn btn-success mb-2 animate__animated animate__fadeInLeft">
-
-                    Start Recording Answer
-
-                </button>
-
-                <button id="stopBtn"
-                        class="btn btn-danger mb-2 animate__animated animate__fadeInRight"
-                        disabled>
-
-                    Stop Recording
-
-                </button>
-
-            </div>
-
-            <!-- Answer Form -->
-            <form id="answerForm"
-                  action="{{ url_for('submit_answer') }}"
-                  method="POST">
-
-                <input type="hidden"
-                       name="answer"
-                       id="answer">
-
-                <input type="hidden"
-                       name="engagement"
-                       id="engagement">
-
-                <button type="submit"
-                        id="submitBtn"
-                        class="btn btn-primary animate__animated animate__fadeInUp"
-                        disabled>
-
-                    Submit Answer
-
-                </button>
-
-            </form>
+            <p>Smart interviews. Intelligent evaluation.</p>
 
         </div>
 
-    </div>
+        <div class="session-live-pill">
+            <span></span> SESSION ACTIVE
+        </div>
 
-    <script>
+    </header>
 
-        // Speak Question
-        const question = "{{ question }}";
 
-        const utterance = new SpeechSynthesisUtterance(question);
+    <!-- INTERVIEW PROGRESS -->
 
-        utterance.lang = 'en-US';
+    <section class="interview-progress-card" aria-label="Interview progress">
 
-        window.speechSynthesis.speak(utterance);
+        <div class="progress-topline">
 
-        // Elements
-        const video = document.getElementById('video');
+            <div>
+                <span class="ui-eyebrow">YOUR PROGRESS</span>
 
-        const startBtn = document.getElementById('startBtn');
+                <strong class="progress-question-label">
+                    {{ progress_label }}
+                </strong>
+            </div>
 
-        const stopBtn = document.getElementById('stopBtn');
+            <strong class="progress-percent">
+                {{ progress_percent }}%
+            </strong>
 
-        const submitBtn = document.getElementById('submitBtn');
+        </div>
 
-        const answerInput = document.getElementById('answer');
+        <div class="interview-progress-track"
+             role="progressbar"
+             aria-valuenow="{{ progress_percent }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
 
-        const engagementInput = document.getElementById('engagement');
+            <span style="width: {{ progress_percent }}%"></span>
 
-        let recognition;
+        </div>
 
-        let stream;
+        <div class="progress-stages">
 
-        let engagementScore = 0;
+            <span class="stage-done">Profile</span>
 
-        let frameCount = 0;
+            <span class="{% if question_index >= 0 %}stage-done{% else %}stage-current{% endif %}">
+                Welcome
+            </span>
 
-        let visibleCount = 0;
+            <span class="{% if question_index >= 0 %}stage-current{% endif %}">
+                Technical questions
+            </span>
 
-        let isRecording = false;
+            <span>Evaluation</span>
 
-        // Camera and Microphone Access
-        navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: true
-        })
+        </div>
 
-        .then(s => {
+    </section>
 
-            stream = s;
 
-            video.srcObject = stream;
+    <!-- CANDIDATE DETAILS -->
 
-        })
+    <section class="candidate-strip">
 
-        .catch(err => {
+        <div class="candidate-avatar" aria-hidden="true">
+            {{ name[:1] | upper }}
+        </div>
 
-            alert('Please allow camera and microphone access.');
+        <div class="candidate-strip-info">
 
+            <span>INTERVIEW CANDIDATE</span>
+
+            <strong>{{ name }}</strong>
+
+        </div>
+
+        <div class="candidate-strip-divider"></div>
+
+        <div class="candidate-strip-info role-info">
+
+            <span>APPLYING FOR</span>
+
+            <strong>{{ role }}</strong>
+
+        </div>
+
+        <div class="session-clock">
+
+            <span>SESSION TIMER</span>
+
+            <strong id="sessionTimer">00:00</strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- INTERVIEW LAYOUT -->
+
+    <section class="interview-layout">
+
+        <div class="interview-main-column">
+
+
+            <!-- QUESTION PANEL -->
+
+            <article class="interview-panel question-panel animate__animated animate__fadeInUp">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <span class="ui-eyebrow">LISTEN CAREFULLY</span>
+
+                        <h2>Question for you</h2>
+
+                    </div>
+
+                    <span class="question-live-tag">
+                        <i></i> CURRENT QUESTION
+                    </span>
+
+                </div>
+
+                <div class="question-pro-card">
+
+                    <span class="question-quote" aria-hidden="true">“</span>
+
+                    <p>{{ question }}</p>
+
+                </div>
+
+                <div class="question-tip">
+
+                    <span aria-hidden="true">✦</span>
+
+                    Take a moment to think. When you're ready, start recording your answer.
+
+                </div>
+
+            </article>
+
+
+            <!-- ANSWER PANEL -->
+
+            <article class="interview-panel answer-panel animate__animated animate__fadeInUp">
+
+                <div class="panel-heading answer-heading">
+
+                    <div>
+
+                        <span class="ui-eyebrow">YOUR RESPONSE</span>
+
+                        <h2>Answer transcript</h2>
+
+                    </div>
+
+                    <span class="recording-state" id="recordingState">
+                        <i></i> NOT RECORDING
+                    </span>
+
+                </div>
+
+
+                <label class="visually-hidden" for="answerEditor">
+                    Your recognized answer
+                </label>
+
+                <textarea
+                    id="answerEditor"
+                    class="answer-transcript"
+                    placeholder="Your speech transcript will appear here. You can also type or correct your answer here."
+                    rows="5"
+                    spellcheck="true"></textarea>
+
+
+                <div class="transcript-footer">
+
+                    <span id="transcriptStatus">
+                        Waiting for your answer
+                    </span>
+
+                    <span id="wordCount">0 words</span>
+
+                </div>
+
+
+                <form id="answerForm"
+                      action="{{ url_for('submit_answer') }}"
+                      method="POST">
+
+                    <input type="hidden"
+                           name="answer"
+                           id="answer">
+
+                    <input type="hidden"
+                           name="engagement"
+                           id="engagement"
+                           value="0">
+
+
+                    <div class="interview-action-row">
+
+                        <button type="button"
+                                id="startBtn"
+                                class="btn btn-success interview-action-btn">
+
+                            <span class="action-symbol">●</span>
+                            Start Recording
+
+                        </button>
+
+
+                        <button type="button"
+                                id="stopBtn"
+                                class="btn btn-danger interview-action-btn"
+                                disabled>
+
+                            <span class="action-symbol">■</span>
+                            Stop Recording
+
+                        </button>
+
+                    </div>
+
+
+                    <button type="submit"
+                            id="submitBtn"
+                            class="btn btn-primary submit-answer-btn"
+                            disabled>
+
+                        Submit Answer <span aria-hidden="true">→</span>
+
+                    </button>
+
+                    <p class="submit-help" id="submitHelp">
+                        You can record your answer or type it in the transcript box.
+                    </p>
+
+                </form>
+
+            </article>
+
+        </div>
+
+
+        <!-- CAMERA PANEL -->
+
+        <aside class="interview-side-column">
+
+            <article class="interview-panel camera-panel animate__animated animate__fadeInRight">
+
+                <div class="panel-heading camera-heading">
+
+                    <div>
+
+                        <span class="ui-eyebrow">VIDEO MONITOR</span>
+
+                        <h2>Camera preview</h2>
+
+                    </div>
+
+                    <span class="camera-connection" id="cameraConnection">
+                        <i></i> CONNECTING
+                    </span>
+
+                </div>
+
+
+                <div class="camera-pro-frame">
+
+                    <video id="video"
+                           class="video-frame"
+                           autoplay
+                           muted
+                           playsinline></video>
+
+
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+
+                        <div class="camera-placeholder-icon">◉</div>
+
+                        <strong>Camera preview</strong>
+
+                        <span>Allow camera access to see your video.</span>
+
+                    </div>
+
+                    <div class="camera-live-label">
+                        <i></i> LIVE
+                    </div>
+
+                </div>
+
+
+                <!-- DEVICE STATUS -->
+
+                <div class="device-check-list">
+
+                    <div class="device-check-row">
+
+                        <span class="device-icon">▣</span>
+
+                        <span>Camera</span>
+
+                        <strong id="cameraStatus">Checking</strong>
+
+                    </div>
+
+
+                    <div class="device-check-row">
+
+                        <span class="device-icon">♬</span>
+
+                        <span>Microphone</span>
+
+                        <strong id="microphoneStatus">Checking</strong>
+
+                    </div>
+
+
+                    <div class="device-check-row">
+
+                        <span class="device-icon">⌁</span>
+
+                        <span>Speech recognition</span>
+
+                        <strong id="speechStatus">Checking</strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AI ASSISTANT -->
+
+                <div class="ai-assistant-card">
+
+                    <div class="ai-assistant-icon">✦</div>
+
+                    <div>
+
+                        <strong>AI Interviewer</strong>
+
+                        <span>Here to guide your interview</span>
+
+                    </div>
+
+                    <span class="assistant-ready-dot"
+                          title="Assistant ready"></span>
+
+                </div>
+
+                <p class="camera-guidance">
+                    Keep your face visible, look toward the camera,
+                    and answer in a quiet environment.
+                </p>
+
+            </article>
+
+        </aside>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="interview-pro-footer">
+
+        <span>✦</span>
+
+        Powered by <strong>AI Interview Pro</strong>
+
+        <span class="footer-separator">|</span>
+
+        Focus on your skills.
+
+    </footer>
+
+</main>
+
+
+<script>
+
+(() => {
+
+    "use strict";
+
+
+    // ========================================
+    // ELEMENT REFERENCES
+    // ========================================
+
+    const questionText = {{ question | tojson }};
+
+    const video = document.getElementById("video");
+
+    const cameraPlaceholder =
+        document.getElementById("cameraPlaceholder");
+
+    const startBtn = document.getElementById("startBtn");
+
+    const stopBtn = document.getElementById("stopBtn");
+
+    const submitBtn = document.getElementById("submitBtn");
+
+    const answerForm = document.getElementById("answerForm");
+
+    const answerEditor = document.getElementById("answerEditor");
+
+    const answerInput = document.getElementById("answer");
+
+    const engagementInput =
+        document.getElementById("engagement");
+
+    const recordingState =
+        document.getElementById("recordingState");
+
+    const transcriptStatus =
+        document.getElementById("transcriptStatus");
+
+    const submitHelp =
+        document.getElementById("submitHelp");
+
+    const wordCount =
+        document.getElementById("wordCount");
+
+
+    // ========================================
+    // APPLICATION VARIABLES
+    // ========================================
+
+    let recognition = null;
+
+    let mediaStream = null;
+
+    let isRecording = false;
+
+    let isSubmitting = false;
+
+    let finalTranscript = "";
+
+    let frameCount = 0;
+
+    let visibleCount = 0;
+
+    let engagementScore = 0;
+
+
+    // ========================================
+    // SESSION TIMER
+    // ========================================
+
+    const sessionStart = Date.now();
+
+    const timerElement =
+        document.getElementById("sessionTimer");
+
+    const timerInterval = window.setInterval(() => {
+
+        const elapsed =
+            Math.floor((Date.now() - sessionStart) / 1000);
+
+        const minutes =
+            String(Math.floor(elapsed / 60)).padStart(2, "0");
+
+        const seconds =
+            String(elapsed % 60).padStart(2, "0");
+
+        timerElement.textContent = `${minutes}:${seconds}`;
+
+    }, 1000);
+
+
+    // ========================================
+    // ANSWER MANAGEMENT
+    // ========================================
+
+    function updateAnswer(value) {
+
+        answerEditor.value = value;
+
+        answerInput.value = value.trim();
+
+        const words = value.trim()
+            ? value.trim().split(/\s+/).length
+            : 0;
+
+        wordCount.textContent =
+            `${words} ${words === 1 ? "word" : "words"}`;
+
+        submitBtn.disabled = !answerInput.value || isSubmitting;
+
+        if (answerInput.value) {
+
+            submitHelp.textContent =
+                "Your answer is ready. Review it and submit when you're satisfied.";
+
+        }
+
+    }
+
+
+    answerEditor.addEventListener("input", () => {
+
+        answerInput.value = answerEditor.value.trim();
+
+        const words = answerEditor.value.trim()
+            ? answerEditor.value.trim().split(/\s+/).length
+            : 0;
+
+        wordCount.textContent =
+            `${words} ${words === 1 ? "word" : "words"}`;
+
+        submitBtn.disabled =
+            !answerInput.value || isSubmitting;
+
+        if (answerInput.value) {
+
+            submitHelp.textContent =
+                "Your answer is ready to submit.";
+
+        }
+
+    });
+
+
+    // ========================================
+    // CAMERA AND MICROPHONE
+    // ========================================
+
+    async function connectDevices() {
+
+        const cameraConnection =
+            document.getElementById("cameraConnection");
+
+        try {
+
+            if (!navigator.mediaDevices?.getUserMedia) {
+
+                throw new Error("Camera API unavailable");
+
+            }
+
+            mediaStream =
+                await navigator.mediaDevices.getUserMedia({
+
+                    video: true,
+
+                    audio: true
+
+                });
+
+
+            video.srcObject = mediaStream;
+
+            cameraPlaceholder.hidden = true;
+
+            cameraConnection.classList.add("connected");
+
+            cameraConnection.innerHTML =
+                "<i></i> CONNECTED";
+
+            document.getElementById("cameraStatus").textContent =
+                "Connected";
+
+            document.getElementById("microphoneStatus").textContent =
+                "Connected";
+
+
+        } catch (error) {
+
+            console.error("Device connection error:", error);
+
+            cameraConnection.classList.add("device-error");
+
+            cameraConnection.innerHTML =
+                "<i></i> ACCESS NEEDED";
+
+            document.getElementById("cameraStatus").textContent =
+                "Unavailable";
+
+            document.getElementById("microphoneStatus").textContent =
+                "Unavailable";
+
+            cameraPlaceholder.querySelector("strong").textContent =
+                "Camera unavailable";
+
+            cameraPlaceholder.querySelector("span").textContent =
+                "Allow camera and microphone permissions, or type your answer below.";
+
+            submitHelp.textContent =
+                "Camera or microphone access was not granted. You can still type your answer.";
+
+        }
+
+    }
+
+    connectDevices();
+
+
+    // ========================================
+    // ENGAGEMENT CALCULATION
+    // ========================================
+
+    // This preserves the original brightness-based calculation.
+    // It does not independently detect faces or eye contact.
+
+    const analysisCanvas =
+        document.createElement("canvas");
+
+    const analysisContext =
+        analysisCanvas.getContext("2d", {
+            willReadFrequently: true
         });
 
-        // Video Analysis
-        const canvas = document.createElement('canvas');
 
-        const ctx = canvas.getContext('2d');
+    function analyzeVideoFrame() {
 
-        function analyzeVideo() {
+        if (!video.videoWidth ||
+            !video.videoHeight ||
+            !analysisContext) {
 
-            if (!video.videoWidth) return;
+            return;
 
-            canvas.width = video.videoWidth;
+        }
 
-            canvas.height = video.videoHeight;
+        analysisCanvas.width = video.videoWidth;
 
-            ctx.drawImage(video, 0, 0);
+        analysisCanvas.height = video.videoHeight;
 
-            const data = ctx.getImageData(
+        try {
+
+            analysisContext.drawImage(
+                video,
+                0,
+                0
+            );
+
+            const pixels = analysisContext.getImageData(
                 0,
                 0,
-                canvas.width,
-                canvas.height
+                analysisCanvas.width,
+                analysisCanvas.height
             ).data;
 
-            let nonBlack = 0;
 
-            for (let i = 0; i < data.length; i += 4) {
+            let litPixels = 0;
+
+            for (let i = 0; i < pixels.length; i += 4) {
 
                 if (
-                    data[i] > 10 ||
-                    data[i + 1] > 10 ||
-                    data[i + 2] > 10
+                    pixels[i] > 10 ||
+                    pixels[i + 1] > 10 ||
+                    pixels[i + 2] > 10
                 ) {
 
-                    nonBlack++;
+                    litPixels++;
 
                 }
 
             }
 
+
             frameCount++;
 
-            if (nonBlack > canvas.width * canvas.height * 0.1) {
+            if (
+                litPixels >
+                analysisCanvas.width *
+                analysisCanvas.height * 0.1
+            ) {
 
                 visibleCount++;
 
             }
 
-            engagementScore = visibleCount / frameCount;
 
-            engagementInput.value = engagementScore;
+            engagementScore =
+                frameCount
+                    ? visibleCount / frameCount
+                    : 0;
 
-        }
+            engagementInput.value =
+                String(engagementScore);
 
-        setInterval(analyzeVideo, 1000);
+        } catch (error) {
 
-        // Speech Recognition
-        if (
-            'SpeechRecognition' in window ||
-            'webkitSpeechRecognition' in window
-        ) {
-
-            recognition = new (
-                window.SpeechRecognition ||
-                window.webkitSpeechRecognition
-            )();
-
-            recognition.lang = 'en-US';
-
-            recognition.interimResults = false;
-
-            recognition.onresult = function(event) {
-
-                const transcript =
-                    event.results[0][0].transcript;
-
-                answerInput.value = transcript;
-
-                submitBtn.disabled = false;
-
-            };
-
-            recognition.onerror = function() {
-
-                alert('Speech recognition failed. Try again.');
-
-                stopRecording();
-
-            };
-
-            recognition.onstart = function() {
-
-                isRecording = true;
-
-                video.classList.add('recording');
-
-            };
-
-            recognition.onend = function() {
-
-                isRecording = false;
-
-                video.classList.remove('recording');
-
-            };
-
-        }
-
-        else {
-
-            alert(
-                'Speech recognition not supported. Please use Chrome or Edge.'
+            console.warn(
+                "Video frame analysis unavailable:",
+                error
             );
 
         }
 
-        // Start Recording
-        function startRecording() {
+    }
+
+
+    const engagementInterval =
+        window.setInterval(analyzeVideoFrame, 1000);
+
+
+    // ========================================
+    // SPEECH RECOGNITION
+    // ========================================
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+
+    if (SpeechRecognition) {
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang = "en-US";
+
+        recognition.continuous = true;
+
+        recognition.interimResults = true;
+
+        document.getElementById("speechStatus").textContent =
+            "Available";
+
+    } else {
+
+        document.getElementById("speechStatus").textContent =
+            "Not supported";
+
+        transcriptStatus.textContent =
+            "Type your answer manually";
+
+        submitHelp.textContent =
+            "Speech recognition is not supported in this browser. You can type your answer below.";
+
+    }
+
+
+    // ========================================
+    // RECORDING EVENTS
+    // ========================================
+
+    function finishRecordingUI() {
+
+        isRecording = false;
+
+        video.classList.remove("recording");
+
+        recordingState.classList.remove("is-recording");
+
+        recordingState.innerHTML =
+            "<i></i> NOT RECORDING";
+
+        startBtn.disabled = false;
+
+        stopBtn.disabled = true;
+
+        if (answerInput.value) {
+
+            transcriptStatus.textContent =
+                "Transcript captured";
+
+        }
+
+    }
+
+
+    if (recognition) {
+
+        recognition.onstart = () => {
+
+            isRecording = true;
+
+            video.classList.add("recording");
+
+            recordingState.classList.add("is-recording");
+
+            recordingState.innerHTML =
+                "<i></i> RECORDING";
+
+            transcriptStatus.textContent =
+                "Listening — speak clearly";
 
             startBtn.disabled = true;
 
             stopBtn.disabled = false;
 
-            recognition.start();
+        };
+
+
+        recognition.onresult = event => {
+
+            let interimTranscript = "";
+
+            for (
+                let i = event.resultIndex;
+                i < event.results.length;
+                i++
+            ) {
+
+                const spokenText =
+                    event.results[i][0].transcript;
+
+                if (event.results[i].isFinal) {
+
+                    finalTranscript +=
+                        spokenText.trim() + " ";
+
+                } else {
+
+                    interimTranscript += spokenText;
+
+                }
+
+            }
+
+
+            const visibleText =
+                (finalTranscript + interimTranscript).trim();
+
+            updateAnswer(visibleText);
+
+            transcriptStatus.textContent =
+                interimTranscript
+                    ? "Recognizing speech..."
+                    : "Speech captured";
+
+        };
+
+
+        recognition.onerror = event => {
+
+            console.error(
+                "Speech recognition error:",
+                event.error
+            );
+
+            transcriptStatus.textContent =
+                "Recognition issue — you can type instead";
+
+            if (
+                event.error !== "no-speech" &&
+                event.error !== "aborted"
+            ) {
+
+                submitHelp.textContent =
+                    "Speech recognition stopped unexpectedly. Check microphone permission or type your answer.";
+
+            }
+
+            finishRecordingUI();
+
+        };
+
+
+        recognition.onend = () => {
+
+            finishRecordingUI();
+
+        };
+
+    }
+
+
+    // ========================================
+    // START RECORDING
+    // ========================================
+
+    startBtn.addEventListener("click", () => {
+
+        if (!recognition) {
+
+            submitHelp.textContent =
+                "Speech recognition is unavailable. Please type your answer in the transcript box.";
+
+            answerEditor.focus();
+
+            return;
 
         }
 
-        // Stop Recording
-        function stopRecording() {
+        if (isRecording) return;
+
+        finalTranscript = "";
+
+        updateAnswer("");
+
+        transcriptStatus.textContent =
+            "Starting microphone...";
+
+        try {
+
+            recognition.start();
+
+        } catch (error) {
+
+            console.error(
+                "Recording start error:",
+                error
+            );
+
+            submitHelp.textContent =
+                "The microphone is already active. Stop recording before restarting.";
+
+        }
+
+    });
+
+
+    // ========================================
+    // STOP RECORDING
+    // ========================================
+
+    stopBtn.addEventListener("click", () => {
+
+        if (recognition && isRecording) {
 
             recognition.stop();
 
-            startBtn.disabled = false;
+        }
 
-            stopBtn.disabled = true;
+    });
+
+
+    // ========================================
+    // FORM SUBMISSION
+    // ========================================
+
+    answerForm.addEventListener("submit", event => {
+
+        answerInput.value =
+            answerEditor.value.trim();
+
+        if (!answerInput.value) {
+
+            event.preventDefault();
+
+            submitHelp.textContent =
+                "Please record or type an answer before submitting.";
+
+            answerEditor.focus();
+
+            return;
 
         }
 
-        // Button Events
-        startBtn.addEventListener('click', startRecording);
+        if (isSubmitting) {
 
-        stopBtn.addEventListener('click', stopRecording);
+            event.preventDefault();
 
-        // ==============================
-        // SECURITY FEATURES
-        // ==============================
+            return;
 
-        // Disable Right Click
-        document.addEventListener('contextmenu', function(e) {
+        }
 
-            e.preventDefault();
+        isSubmitting = true;
 
-            alert("Right click is disabled during interview.");
+        if (recognition && isRecording) {
 
-        });
+            recognition.stop();
 
-        // Disable Copy
-        document.addEventListener('copy', function(e) {
+        }
 
-            e.preventDefault();
+        submitBtn.disabled = true;
 
-            alert("Copying is not allowed during interview.");
+        submitBtn.innerHTML =
+            "Submitting answer…";
 
-        });
-
-        // Disable Text Selection
-        document.addEventListener('selectstart', function(e) {
-
-            e.preventDefault();
-
-        });
+    });
 
 
-        // Detect Tab Switching
-        document.addEventListener("visibilitychange", function() {
+    // ========================================
+    // INTERVIEW SECURITY RESTRICTIONS
+    // ========================================
 
-            if (document.hidden) {
+    // Allow normal editing inside answer fields.
 
-                alert("Warning: Tab switching detected during interview!");
+    function isEditing(element) {
 
-            }
+        return element && (
 
-        });
+            element.isContentEditable ||
 
-        // Disable Shortcut Keys
-        document.addEventListener('keydown', function(e) {
+            ["INPUT", "TEXTAREA", "SELECT"].includes(
+                element.tagName
+            )
 
-            // Disable Ctrl+C
-            if (e.ctrlKey && e.key === 'c') {
+        );
 
-                e.preventDefault();
+    }
 
-            }
 
-            // Disable Ctrl+U
-            if (e.ctrlKey && e.key === 'u') {
+    // Prevent right-click outside editable fields.
 
-                e.preventDefault();
+    document.addEventListener("contextmenu", event => {
 
-            }
+        if (!isEditing(event.target)) {
 
-            // Disable Ctrl+S
-            if (e.ctrlKey && e.key === 's') {
+            event.preventDefault();
 
-                e.preventDefault();
+        }
 
-            }
+    });
 
-            // Disable F12
-            if (e.key === 'F12') {
 
-                e.preventDefault();
+    // Prevent copying outside editable fields.
 
-            }
+    document.addEventListener("copy", event => {
 
-        });
+        if (!isEditing(event.target)) {
 
-    </script>
+            event.preventDefault();
+
+        }
+
+    });
+
+
+    // Prevent text selection outside editable fields.
+
+    document.addEventListener("selectstart", event => {
+
+        if (!isEditing(event.target)) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+
+    // Detect tab switching.
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden) {
+
+            window.alert(
+                "Warning: Tab switching detected during the interview."
+            );
+
+        }
+
+    });
+
+
+    // Prevent selected keyboard shortcuts outside editable fields.
+
+    document.addEventListener("keydown", event => {
+
+        if (isEditing(event.target)) return;
+
+        const key = event.key.toLowerCase();
+
+        if (
+
+            ((event.ctrlKey || event.metaKey) &&
+            ["c", "u", "s"].includes(key)) ||
+
+            (event.ctrlKey && event.shiftKey &&
+            ["i", "j", "c"].includes(key)) ||
+
+            event.key === "F12"
+
+        ) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+
+    // ========================================
+    // CLEANUP WHEN LEAVING THE PAGE
+    // ========================================
+
+    window.addEventListener("beforeunload", () => {
+
+        window.clearInterval(timerInterval);
+
+        window.clearInterval(engagementInterval);
+
+        if (recognition && isRecording) {
+
+            recognition.abort();
+
+        }
+
+        if (mediaStream) {
+
+            mediaStream.getTracks().forEach(track => {
+                track.stop();
+            });
+
+        }
+
+        if (window.speechSynthesis) {
+
+            window.speechSynthesis.cancel();
+
+        }
+
+    });
+
+
+    // ========================================
+    // READ INTERVIEW QUESTION ALOUD
+    // ========================================
+
+    if (
+        "speechSynthesis" in window &&
+        questionText
+    ) {
+
+        window.speechSynthesis.cancel();
+
+        const spokenQuestion =
+            new SpeechSynthesisUtterance(questionText);
+
+        spokenQuestion.lang = "en-US";
+
+        window.speechSynthesis.speak(spokenQuestion);
+
+    }
+
+})();
+
+</script>
 
 </body>
 </html>
