@@ -217,182 +217,146 @@ QUESTIONS = {
 # Alternative words can also receive credit.
 
 EVALUATION_KEYWORDS = {
-
     "Software Engineer": [
-
         [
-            ["list"],
-            ["tuple"],
-            ["mutable", "can be changed"],
-            ["immutable", "cannot be changed"]
+            ["list", "python list", "square brackets"],
+            ["tuple", "python tuple", "parentheses"],
+            ["mutable", "modifiable", "can be changed", "elements can change", "items can change"],
+            ["immutable", "unchangeable", "cannot be changed", "cannot change", "items cannot change"]
         ],
-
         [
-            ["exception"],
-            ["try"],
-            ["except"],
-            ["error handling", "error"]
+            ["exception", "exceptions", "exception handling", "runtime error", "runtime errors"],
+            ["try", "try block"],
+            ["except", "except block", "catch exception", "catch block"],
+            ["finally", "finally block", "error handling", "raise exception", "raise an error"]
         ],
-
         [
-            ["rest"],
-            ["api", "application programming interface"],
-            ["http"],
-            ["request", "response"]
+            ["rest", "representational state transfer", "restful"],
+            ["api", "application programming interface", "web service"],
+            ["http", "https", "http methods", "get post put delete"],
+            ["request", "response", "client server", "resources", "resource based"]
         ]
-
     ],
-
     "Data Analyst": [
-
         [
-            ["mean", "average"],
-            ["median", "middle value"],
-            ["outlier"],
-            ["sorted", "ascending order"]
+            ["mean", "average", "sum divided by count"],
+            ["median", "middle value", "middle number"],
+            ["outlier", "outliers", "extreme value", "extreme values"],
+            ["sorted", "sorting", "after sorting", "ascending order", "ordered data", "arrange the data"]
         ],
-
         [
-            ["missing data"],
-            ["null", "nan", "none"],
-            ["imputation", "fill missing"],
-            ["deletion", "remove missing"]
+            ["missing data", "missing values", "incomplete data"],
+            ["null", "nan", "none", "empty value", "blank value"],
+            ["imputation", "fill missing", "replace missing", "estimate missing", "mean imputation", "median imputation"],
+            ["deletion", "remove missing", "drop missing", "delete rows", "drop rows"]
         ],
-
         [
-            ["p-value"],
-            ["hypothesis"],
-            ["significance"],
-            ["probability"]
+            ["p value", "pvalue"],
+            ["hypothesis", "null hypothesis", "alternative hypothesis"],
+            ["significance", "statistical significance", "significance level", "alpha"],
+            ["probability", "evidence against the null", "evidence under the null"]
         ]
-
     ],
-
     "Full Stack Developer": [
-
         [
-            ["frontend"],
-            ["backend"],
-            ["database"],
-            ["api"]
+            ["frontend", "front end", "user interface", "client side"],
+            ["backend", "back end", "server side", "server"],
+            ["database", "data storage", "db"],
+            ["api", "application programming interface", "communication between frontend and backend"]
         ],
-
         [
-            ["middleware"],
-            ["request"],
-            ["response"],
-            ["next function", "next"]
+            ["middleware", "middleware function"],
+            ["request", "incoming request", "http request"],
+            ["response", "http response", "send response"],
+            ["next function", "next", "pass control", "pass to next middleware"]
         ],
-
         [
-            ["index", "indexing"],
-            ["query optimization", "optimize query"],
-            ["database"],
-            ["execution time", "performance"]
+            ["index", "indexing", "database index", "indexes"],
+            ["query optimization", "optimize query", "optimized queries", "efficient query"],
+            ["database", "db"],
+            ["execution time", "performance", "faster query", "reduce query time"]
         ]
-
     ],
-
     "Frontend Developer": [
-
         [
-            ["flexbox"],
-            ["alignment"],
-            ["responsive"],
-            ["layout"]
+            ["flexbox", "flex box", "display flex"],
+            ["alignment", "align items", "justify content", "align elements"],
+            ["responsive", "responsive design", "different screen sizes", "screen size"],
+            ["layout", "arrange elements", "one dimensional layout", "row and column"]
         ],
-
         [
-            ["browser compatibility"],
-            ["cross browser"],
-            ["testing"],
-            ["css prefix", "vendor prefix"]
+            ["browser compatibility", "cross browser", "different browsers"],
+            ["testing", "test browsers", "browser testing"],
+            ["css prefix", "vendor prefix", "webkit", "moz prefix"],
+            ["fallback", "polyfill", "graceful degradation", "feature detection"]
         ],
-
         [
-            ["virtual dom"],
-            ["react"],
-            ["rendering"],
-            ["component"]
+            ["virtual dom", "virtual document object model"],
+            ["react", "reactjs"],
+            ["rendering", "re render", "re-render", "update the ui", "updates the interface"],
+            ["component", "components", "real dom", "diffing", "reconciliation"]
         ]
-
     ],
-
     "AI Engineer": [
-
         [
-            ["supervised learning"],
-            ["unsupervised learning"],
-            ["labelled data", "labeled data"],
-            ["unlabelled data", "unlabeled data"]
+            ["supervised learning", "labelled data", "labeled data", "known labels"],
+            ["unsupervised learning", "unlabelled data", "unlabeled data", "without labels"],
+            ["classification", "regression", "predict labels", "predict outcomes"],
+            ["clustering", "find patterns", "group similar data", "discover structure"]
         ],
-
         [
-            ["overfitting"],
-            ["regularization"],
-            ["dropout"],
-            ["validation data"]
+            ["overfitting", "over fit", "memorize training data"],
+            ["regularization", "l1", "l2", "penalty term"],
+            ["dropout", "drop out"],
+            ["validation data", "validation set", "cross validation", "early stopping"]
         ],
-
         [
-            ["transformer"],
-            ["attention mechanism", "self attention"],
-            ["encoder"],
-            ["decoder"]
+            ["transformer", "transformer architecture"],
+            ["attention mechanism", "self attention", "attention"],
+            ["encoder", "encoding"],
+            ["decoder", "decoding", "positional encoding", "parallel processing"]
         ]
-
     ],
-
     "DevOps Engineer": [
-
         [
-            ["docker"],
-            ["container"],
-            ["image"],
-            ["isolation"]
+            ["docker", "docker engine"],
+            ["container", "containers", "lightweight environment"],
+            ["image", "docker image", "container image"],
+            ["isolation", "isolated", "portability", "consistent environment"]
         ],
-
         [
-            ["continuous integration", "ci"],
-            ["continuous delivery", "continuous deployment", "cd"],
-            ["automation"],
-            ["pipeline"]
+            ["continuous integration", "ci", "integrate code", "frequent code integration"],
+            ["continuous delivery", "continuous deployment", "cd", "automated release"],
+            ["automation", "automated", "automated testing", "automated build"],
+            ["pipeline", "build pipeline", "deployment pipeline", "workflow"]
         ],
-
         [
-            ["infrastructure as code"],
-            ["automation"],
-            ["configuration"],
-            ["version control"]
+            ["infrastructure as code", "iac", "define infrastructure as code"],
+            ["automation", "automated provisioning", "automatically provision"],
+            ["configuration", "configuration files", "desired state"],
+            ["version control", "git", "track changes", "reproducible"]
         ]
-
     ],
-
     "Cybersecurity Analyst": [
-
         [
-            ["zero day", "zero-day"],
-            ["vulnerability"],
-            ["exploit"],
-            ["patch"]
+            ["zero day", "zero-day", "unknown vulnerability", "unpatched vulnerability"],
+            ["vulnerability", "security flaw", "security weakness"],
+            ["exploit", "attacker exploit", "attack code"],
+            ["patch", "security update", "mitigation", "workaround"]
         ],
-
         [
-            ["ddos"],
-            ["traffic"],
-            ["firewall"],
-            ["mitigation", "rate limiting"]
+            ["ddos", "distributed denial of service", "denial of service"],
+            ["traffic", "malicious traffic", "network traffic"],
+            ["firewall", "web application firewall", "waf"],
+            ["mitigation", "rate limiting", "traffic filtering", "load balancing", "traffic scrubbing"]
         ],
-
         [
-            ["least privilege"],
-            ["access control"],
-            ["permission"],
-            ["minimum access"]
+            ["least privilege", "principle of least privilege", "minimum access"],
+            ["access control", "role based access", "rbac"],
+            ["permission", "permissions", "authorization", "access rights"],
+            ["only necessary access", "need to know", "minimum required access", "restrict access"]
         ]
-
     ]
-
 }
 
 
@@ -427,48 +391,30 @@ def normalize_text(text):
 
 
 def evaluate_answer(answer, expected_groups):
-
+    """Match accepted technical concepts, including common equivalent phrases."""
     normalized_answer = normalize_text(answer)
-
     matched_concepts = []
     missed_concepts = []
 
     for group in expected_groups:
-
-        found = False
-
+        found_keyword = None
         for keyword in group:
-
             normalized_keyword = normalize_text(keyword)
-
+            if not normalized_keyword:
+                continue
             pattern = r"\b" + re.escape(normalized_keyword) + r"\b"
-
             if re.search(pattern, normalized_answer):
-
-                found = True
-                matched_concepts.append(keyword)
-
+                found_keyword = keyword
                 break
-
-        if not found:
-
+        if found_keyword:
+            matched_concepts.append(group[0])
+        else:
             missed_concepts.append(group[0])
 
-    total_concepts = len(expected_groups)
+    total = len(expected_groups)
+    score = (len(matched_concepts) / total) * 100 if total else 0
+    return score, matched_concepts, missed_concepts
 
-    if total_concepts == 0:
-
-        return 0, matched_concepts, missed_concepts
-
-    keyword_score = (
-        len(matched_concepts) / total_concepts
-    ) * 100
-
-    return (
-        keyword_score,
-        matched_concepts,
-        missed_concepts
-    )
 
 
 # =====================================================
@@ -761,226 +707,122 @@ def submit_answer():
 # 12. GENERATE INTERVIEW FEEDBACK
 # =====================================================
 
+def evaluate_answer_offline(answer, expected_groups):
+    """Evaluate concept coverage and modest evidence of explanation, locally."""
+    concept_score, matched, missed = evaluate_answer(answer, expected_groups)
+    text = normalize_text(answer)
+    words = text.split()
+
+    # Explanation indicators are supporting evidence only; they cannot replace
+    # technical concepts or award large marks for a long answer.
+    explanation_phrases = (
+        "because", "for example", "such as", "therefore", "this means",
+        "which means", "used to", "helps to", "allows", "in order to",
+        "the reason", "for instance"
+    )
+    has_explanation = any(phrase in text for phrase in explanation_phrases)
+    has_example = any(phrase in text for phrase in ("for example", "for instance", "such as"))
+
+    # Score is primarily based on required concepts. Explanation quality adds
+    # at most 10 points, and only when the answer contains meaningful concepts.
+    explanation_bonus = 0
+    if matched and len(words) >= 12 and has_explanation:
+        explanation_bonus += 5
+    if matched and len(words) >= 18 and has_example:
+        explanation_bonus += 5
+
+    score = min(100, round(concept_score * 0.90 + explanation_bonus))
+
+    strengths = []
+    improvements = []
+    if matched:
+        strengths.append("Covered expected concepts: " + ", ".join(matched))
+    if has_explanation and len(words) >= 12:
+        strengths.append("Explained at least one idea or relationship")
+    if has_example and len(words) >= 18:
+        strengths.append("Included a practical example")
+
+    if missed:
+        improvements.append("Add or clarify these concepts: " + ", ".join(missed))
+    if len(words) < 12:
+        improvements.append("Explain the key points in a little more detail")
+    elif not has_explanation:
+        improvements.append("Explain how or why the technical concept works")
+    if matched and not has_example:
+        improvements.append("Add a relevant example where appropriate")
+    if not strengths:
+        strengths.append("An answer was provided, but expected technical concepts were not clearly identified")
+    if not improvements:
+        improvements.append("Continue practising clear explanations and practical examples")
+
+    return score, matched, missed, strengths, improvements
+
+
+
 def generate_feedback():
-
     answers = session.get("answers", [])
-
-    engagement_scores = session.get("engagement_scores", [])
-
     role = session.get("role")
-
-    questions_asked = session.get("questions_asked", [])
-
-
-    total_score = 0
-
-    technical_scores = []
-
-    missed_answers = []
-
-    detailed_feedback = []
-
-
     expected_questions = QUESTIONS.get(role, [])
-
     expected_keywords = EVALUATION_KEYWORDS.get(role, [])
 
+    # Skip the welcome/introduction response; score technical answers only.
+    technical_answers = answers[1:1 + len(expected_questions)]
+    technical_scores = []
+    missed_answers = []
+    detailed_feedback = []
+    areas_to_improve = []
 
-    # Exclude the welcome response from technical scoring.
-
-    technical_answers = answers[1:]
-
-    technical_engagement = engagement_scores[1:]
-
-
-    # Evaluate technical answers
-
-    for i, question in enumerate(expected_questions):
-
-        answer = (
-            technical_answers[i]
-            if i < len(technical_answers)
-            else ""
-        )
-
-        engagement = (
-            technical_engagement[i]
-            if i < len(technical_engagement)
-            else 0
-        )
-
-
-        # Check empty answer
+    for index, question in enumerate(expected_questions):
+        answer = technical_answers[index] if index < len(technical_answers) else ""
 
         if not answer.strip():
-
             technical_scores.append(0)
-
             missed_answers.append({
-
                 "question": question,
-
                 "message": "You did not provide an answer."
-
             })
-
             detailed_feedback.append(
-
-                f"For '{question}': No answer was provided."
-
+                f"Question {index + 1}: No answer was provided. Score: 0%."
             )
-
+            if "Answering all technical questions" not in areas_to_improve:
+                areas_to_improve.append("Answering all technical questions")
             continue
 
-
-        # Evaluate technical concepts
-
-        keyword_score, matched, missed = evaluate_answer(
-
-            answer,
-
-            expected_keywords[i]
-
+        concept_groups = (
+            expected_keywords[index]
+            if index < len(expected_keywords) else []
         )
-
-
-        # Engagement contributes 20% of the question score.
-        # Technical keyword coverage contributes 80%.
-
-        engagement_score = engagement * 100
-
-        question_score = (
-
-            (keyword_score * 0.80)
-
-            +
-
-            (engagement_score * 0.20)
-
+        score, matched, missed, strengths, improvements = evaluate_answer_offline(
+            answer, concept_groups
         )
-
-
-        question_score = round(question_score)
-
-        technical_scores.append(question_score)
-
-
-        # Generate question-specific feedback
-
-        if keyword_score >= 75:
-
-            message = "Good technical understanding."
-
-        elif keyword_score >= 50:
-
-            message = "Fair understanding. Improve the missing concepts."
-
-        else:
-
-            message = "More technical knowledge is required."
-
-
+        technical_scores.append(score)
         detailed_feedback.append(
-
-            f"Question {i + 1}: {message} "
-
-            f"Technical keyword coverage: {round(keyword_score)}%. "
-
-            f"Matched concepts: {', '.join(matched) if matched else 'None'}. "
-
-            f"Concepts to improve: {', '.join(missed) if missed else 'None'}."
-
+            f"Question {index + 1} score: {score}%. "
+            f"Strengths: {'; '.join(strengths)}. "
+            f"Improvements: {'; '.join(improvements)}."
         )
 
+        for concept in missed:
+            if concept not in areas_to_improve:
+                areas_to_improve.append(concept)
 
-    # =================================================
-    # CALCULATE FINAL SCORE
-    # =================================================
-
-    if technical_scores:
-
-        total_score = round(
-
-            sum(technical_scores) / len(technical_scores)
-
-        )
-
-    else:
-
-        total_score = 0
-
-
-    total_score = max(0, min(100, total_score))
-
-
-    # =================================================
-    # OVERALL FEEDBACK
-    # =================================================
-
+    overall_score = round(sum(technical_scores) / len(technical_scores)) if technical_scores else 0
     feedback = (
-
-        f"Your overall interview score is {total_score}%. "
-
+        f"Your overall technical score is {overall_score}%. "
+        "This feedback was generated locally using predefined technical concepts "
+        "and explanation-quality rules. No paid API or external AI service was used. "
+        "The evaluator may not recognise every valid alternative explanation, "
+        "so use this result as practice guidance, not as a final hiring decision. "
+        + " ".join(detailed_feedback)
     )
 
+    if not areas_to_improve:
+        areas_to_improve = [
+            "Continue practising role-specific technical questions",
+            "Use clear explanations and practical examples"
+        ]
 
-    if total_score >= 80:
-
-        feedback += "Excellent performance! You demonstrated good technical knowledge."
-
-    elif total_score >= 60:
-
-        feedback += "Good effort! Continue improving your technical understanding."
-
-    elif total_score >= 40:
-
-        feedback += "You have a basic understanding, but need more technical practice."
-
-    else:
-
-        feedback += "Keep practising fundamental concepts and improve your technical answers."
-
-
-    # Add detailed feedback
-
-    if detailed_feedback:
-
-        feedback += " Question-wise feedback: "
-
-        feedback += " ".join(detailed_feedback)
-
-
-    # =================================================
-    # AREAS TO IMPROVE
-    # =================================================
-
-    areas_to_improve = random.sample(
-
-        FEEDBACK_CRITERIA,
-
-        random.randint(1, 3)
-
-    )
-
-
-    if missed_answers:
-
-        areas_to_improve.append("Answering all technical questions")
-
-
-    # =================================================
-    # RETURN RESULTS
-    # =================================================
-
-    return (
-
-        feedback,
-
-        areas_to_improve,
-
-        missed_answers
-
-    )
+    return feedback, areas_to_improve, missed_answers
 
 
 # =====================================================

@@ -15,6 +15,17 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        /* Face-detection status: scoped to the interview page only. */
+        .face-detection-status { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:12px; padding:10px 12px; border:1px solid rgba(148,163,184,.22); border-radius:12px; background:rgba(15,23,42,.04); font-size:.88rem; }
+        .face-detection-status .face-status-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:#94a3b8; }
+        .face-detection-status.is-good .face-status-dot { background:#16a34a; box-shadow:0 0 0 4px rgba(22,163,74,.12); }
+        .face-detection-status.is-warning .face-status-dot { background:#d97706; box-shadow:0 0 0 4px rgba(217,119,6,.12); }
+        .face-detection-status.is-bad .face-status-dot { background:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,.12); }
+        .face-detection-status strong { margin-left:auto; }
+        .face-detection-note { display:block; margin-top:7px; color:#64748b; font-size:.76rem; line-height:1.45; }
+    </style>
+
 </head>
 
 <body class="interview-pro-page">
@@ -344,6 +355,13 @@
 
                 </div>
 
+                <div class="face-detection-status" id="faceDetectionStatus" role="status" aria-live="polite">
+                    <span class="face-status-dot" aria-hidden="true"></span>
+                    <span id="faceDetectionMessage">Face detector is starting…</span>
+                    <strong id="faceDetectionValue">INITIALIZING</strong>
+                </div>
+                <small class="face-detection-note">This estimates whether a face is visible and reasonably centred. It does not measure attention, confidence, or answer quality. Video is analysed in your browser and is not sent to the Flask server.</small>
+
 
                 <!-- DEVICE STATUS -->
 
@@ -491,10 +509,6 @@
     let isSubmitting = false;
 
     let finalTranscript = "";
-
-    let frameCount = 0;
-
-    let visibleCount = 0;
 
     let engagementScore = 0;
 
@@ -652,103 +666,142 @@
 
 
     // ========================================
-    // ENGAGEMENT CALCULATION
+    // LOCAL FACE DETECTION (MEDIAPIPE)
     // ========================================
 
-    // This preserves the original brightness-based calculation.
-    // It does not independently detect faces or eye contact.
+    // Face landmarks are processed locally in this browser. Only a small
+    // camera-presence ratio is submitted; no image or video is uploaded.
+    const faceStatusBox = document.getElementById("faceDetectionStatus");
+    const faceStatusMessage = document.getElementById("faceDetectionMessage");
+    const faceStatusValue = document.getElementById("faceDetectionValue");
 
-    const analysisCanvas =
-        document.createElement("canvas");
+    let faceLandmarker = null;
+    let faceDetectorReady = false;
+    let faceSamples = 0;
+    let centredFaceSamples = 0;
+    let lastDetectionTime = 0;
+    let lastVideoTime = -1;
+    let faceDetectionActive = true;
 
-    const analysisContext =
-        analysisCanvas.getContext("2d", {
-            willReadFrequently: true
-        });
-
-
-    function analyzeVideoFrame() {
-
-        if (!video.videoWidth ||
-            !video.videoHeight ||
-            !analysisContext) {
-
-            return;
-
-        }
-
-        analysisCanvas.width = video.videoWidth;
-
-        analysisCanvas.height = video.videoHeight;
-
-        try {
-
-            analysisContext.drawImage(
-                video,
-                0,
-                0
-            );
-
-            const pixels = analysisContext.getImageData(
-                0,
-                0,
-                analysisCanvas.width,
-                analysisCanvas.height
-            ).data;
-
-
-            let litPixels = 0;
-
-            for (let i = 0; i < pixels.length; i += 4) {
-
-                if (
-                    pixels[i] > 10 ||
-                    pixels[i + 1] > 10 ||
-                    pixels[i + 2] > 10
-                ) {
-
-                    litPixels++;
-
-                }
-
-            }
-
-
-            frameCount++;
-
-            if (
-                litPixels >
-                analysisCanvas.width *
-                analysisCanvas.height * 0.1
-            ) {
-
-                visibleCount++;
-
-            }
-
-
-            engagementScore =
-                frameCount
-                    ? visibleCount / frameCount
-                    : 0;
-
-            engagementInput.value =
-                String(engagementScore);
-
-        } catch (error) {
-
-            console.warn(
-                "Video frame analysis unavailable:",
-                error
-            );
-
-        }
-
+    function setFaceStatus(kind, message, value) {
+        faceStatusBox.classList.remove("is-good", "is-warning", "is-bad");
+        if (kind) faceStatusBox.classList.add(kind);
+        faceStatusMessage.textContent = message;
+        faceStatusValue.textContent = value;
     }
 
+    function recordFaceSample(isCentred) {
+        faceSamples += 1;
+        if (isCentred) centredFaceSamples += 1;
+        engagementScore = faceSamples ? centredFaceSamples / faceSamples : 0;
+        engagementInput.value = String(engagementScore);
+    }
 
-    const engagementInterval =
-        window.setInterval(analyzeVideoFrame, 1000);
+    async function initializeFaceDetector() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            setFaceStatus("is-bad", "Camera access is unavailable.", "NO CAMERA");
+            return;
+        }
+
+        try {
+            setFaceStatus("", "Loading face-detection model…", "LOADING");
+            const visionModule = await import(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs"
+            );
+            const vision = await visionModule.FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+            );
+
+            const modelOptions = {
+                baseOptions: {
+                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numFaces: 1,
+                minFaceDetectionConfidence: 0.5,
+                minFacePresenceConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            };
+
+            try {
+                faceLandmarker = await visionModule.FaceLandmarker.createFromOptions(vision, modelOptions);
+            } catch (gpuError) {
+                console.warn("GPU face detection unavailable; trying CPU:", gpuError);
+                modelOptions.baseOptions.delegate = "CPU";
+                faceLandmarker = await visionModule.FaceLandmarker.createFromOptions(vision, modelOptions);
+            }
+
+            faceDetectorReady = true;
+            setFaceStatus("", "Face detector ready. Position your face in the camera.", "READY");
+            requestAnimationFrame(detectFaceFrame);
+        } catch (error) {
+            console.error("Face detector initialization failed:", error);
+            faceDetectionActive = false;
+            setFaceStatus("is-warning", "Face detection could not load. Camera preview and interview can still work.", "UNAVAILABLE");
+            // Do not treat a missing detector as a negative face result.
+            engagementInput.value = "0";
+        }
+    }
+
+    function detectFaceFrame(now) {
+        if (!faceDetectionActive || !faceDetectorReady || !faceLandmarker) return;
+
+        // Run at approximately 5 frames per second to limit CPU usage.
+        if (now - lastDetectionTime >= 200 &&
+            video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+            video.videoWidth > 0 && video.currentTime !== lastVideoTime) {
+            lastDetectionTime = now;
+            lastVideoTime = video.currentTime;
+
+            try {
+                const result = faceLandmarker.detectForVideo(video, now);
+                const faces = result.faceLandmarks || [];
+
+                if (!faces.length) {
+                    setFaceStatus("is-bad", "No face detected. Move into the camera view.", "NOT DETECTED");
+                    recordFaceSample(false);
+                } else {
+                    const points = faces[0];
+                    const xs = points.map(point => point.x);
+                    const ys = points.map(point => point.y);
+                    const minX = Math.min(...xs);
+                    const maxX = Math.max(...xs);
+                    const minY = Math.min(...ys);
+                    const maxY = Math.max(...ys);
+                    const centerX = (minX + maxX) / 2;
+                    const centerY = (minY + maxY) / 2;
+                    const faceWidth = maxX - minX;
+                    const faceHeight = maxY - minY;
+
+                    // Broad framing guidance, not eye-gaze or attention detection.
+                    const centred = centerX >= 0.30 && centerX <= 0.70 &&
+                                    centerY >= 0.18 && centerY <= 0.82 &&
+                                    faceWidth >= 0.12 && faceHeight >= 0.15;
+
+                    if (centred) {
+                        setFaceStatus("is-good", "Face detected and reasonably centred.", "FACE DETECTED");
+                    } else {
+                        setFaceStatus("is-warning", "Face detected. Adjust your position toward the centre.", "OFF-CENTRE");
+                    }
+                    recordFaceSample(centred);
+                }
+            } catch (error) {
+                console.warn("Face frame analysis failed:", error);
+                setFaceStatus("is-warning", "Face analysis paused. Please keep the camera enabled.", "CHECK CAMERA");
+            }
+        }
+
+        requestAnimationFrame(detectFaceFrame);
+    }
+
+    // Start after the camera stream has been attached to the video element.
+    const waitForCamera = window.setInterval(() => {
+        if (video.srcObject && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            window.clearInterval(waitForCamera);
+            initializeFaceDetector();
+        }
+    }, 300);
 
 
     // ========================================
@@ -1129,7 +1182,13 @@
 
         window.clearInterval(timerInterval);
 
-        window.clearInterval(engagementInterval);
+        window.clearInterval(waitForCamera);
+
+        faceDetectionActive = false;
+
+        if (faceLandmarker) {
+            faceLandmarker.close();
+        }
 
         if (recognition && isRecording) {
 
